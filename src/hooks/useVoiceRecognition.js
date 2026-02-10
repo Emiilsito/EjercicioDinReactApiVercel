@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from "react";
 
 const useVoiceRecognition = (onResult) => {
+  // Configuro el acceso a la API de reconocimiento de voz del navegador
   const SpeechRecognition =
     window.SpeechRecognition || window.webkitSpeechRecognition;
 
@@ -8,22 +9,24 @@ const useVoiceRecognition = (onResult) => {
   const recognitionRef = useRef(null);
 
   const isSupported = !!SpeechRecognition; 
-  // Si SpeechRecognition existe → true; si es undefined → false
 
   useEffect(() => {
     if (!isSupported) return;
 
+    // Inicializo el motor de reconocimiento en español
     const recognition = new SpeechRecognition();
     recognition.lang = "es-ES";
     recognition.continuous = false;
     recognition.interimResults = false;
 
+    // Cuando detecta la voz, paso el texto al buscador y detengo la escucha
     recognition.onresult = (event) => {
       const text = event.results[0][0].transcript;
       onResult(text);
       setIsListening(false);
     };
 
+    // Si hay un error o se deja de hablar, reseteo el estado de escucha
     recognition.onerror = (event) => {
       console.error("Error en reconocimiento:", event.error);
       setIsListening(false);
@@ -44,7 +47,6 @@ const useVoiceRecognition = (onResult) => {
     }
   };
 
-  // Siempre retornamos un objeto consistente
   return {
     isSupported,
     isListening,
