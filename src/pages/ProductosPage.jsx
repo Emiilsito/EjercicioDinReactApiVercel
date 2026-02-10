@@ -2,9 +2,31 @@ import Layout from "../components/Layout";
 import ProductList from "../components/ProductList";
 import SearchBar from "../components/SearchBar";
 import { useState } from "react";
+import useVoiceRecognition from "../hooks/useVoiceRecognition";
+import { Mic } from "lucide-react";
 
 export default function ProductosPage() {
   const [searchTerm, setSearchTerm] = useState("");
+  const [touchStart, setTouchStart] = useState(null);
+
+  const voice = useVoiceRecognition((text) => setSearchTerm(text));
+
+  const isMobile = /Mobi|Android/i.test(navigator.userAgent);
+
+  const handleTouchStart = (e) => {
+    setTouchStart(e.targetTouches[0].clientX);
+  };
+
+  const handleTouchMove = (e) => {
+    if (!touchStart) return;
+    const touchEnd = e.targetTouches[0].clientX;
+    const distance = touchEnd - touchStart;
+
+    if (distance > 70) {
+      voice.startListening();
+      setTouchStart(null);
+    }
+  };
 
   return (
     <Layout>
@@ -12,11 +34,38 @@ export default function ProductosPage() {
         <header className="w-full mb-12">
           <h1 className="heading_h1">Nuestros Productos</h1>
 
-          <SearchBar
-            searchTerm={searchTerm}
-            onSearchChange={setSearchTerm}
-            placeholder="Buscar productos..."
-          />
+          <div 
+            className="relative w-full max-w-lg mx-auto mb-6"
+            onTouchStart={handleTouchStart}
+            onTouchMove={handleTouchMove}
+          >
+            <SearchBar
+              searchTerm={searchTerm}
+              onSearchChange={setSearchTerm}
+              placeholder="Buscar productos..."
+              className={!isMobile ? "pr-12" : ""}
+            />
+
+            {!isMobile && voice.isSupported && (
+              <button
+                onClick={voice.startListening}
+                className={`absolute right-3 top-1/2 -translate-y-1/2 transition
+                  ${voice.isListening
+                    ? "text-red-500 animate-pulse"
+                    : "text-gray-400 hover:text-blue-600"
+                  }`}
+                title="Buscar por voz"
+              >
+                <Mic size={20} />
+              </button>
+            )}
+
+            {isMobile && (
+              <p className="text-center text-xs text-gray-400 mt-2">
+                Desliza → para buscar por voz
+              </p>
+            )}
+          </div>
 
           <p className="heading_h4 mx-auto mt-6">
             Nuestro compromiso es claro: <strong>Ofrecer calidad al mejor precio</strong>
