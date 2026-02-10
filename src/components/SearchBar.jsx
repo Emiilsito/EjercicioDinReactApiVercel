@@ -3,6 +3,7 @@ import useVoiceRecognition from "../hooks/useVoiceRecognition";
 
 function SearchBar({ searchTerm, onSearchChange, placeholder = "Buscar..." }) {
     const [touchStart, setTouchStart] = useState(null);
+    const [hasFired, setHasFired] = useState(false);
 
     const { isSupported, isListening, startListening } = useVoiceRecognition((text) => {
         onSearchChange(text);
@@ -10,22 +11,24 @@ function SearchBar({ searchTerm, onSearchChange, placeholder = "Buscar..." }) {
 
     const handleTouchStart = (e) => {
         setTouchStart(e.targetTouches[0].clientX);
+        setHasFired(false);
     };
 
     const handleTouchMove = (e) => {
-        if (touchStart === null) return;
+        if (touchStart === null || hasFired) return;
 
         const touchCurrent = e.targetTouches[0].clientX;
         const distance = touchCurrent - touchStart;
 
-        if (distance > 100) {
+        if (distance > 50) {
+            setHasFired(true);
             startListening();
-            setTouchStart(null); 
         }
     };
 
     const handleTouchEnd = () => {
         setTouchStart(null);
+        setHasFired(false);
     };
 
     return (
@@ -46,7 +49,7 @@ function SearchBar({ searchTerm, onSearchChange, placeholder = "Buscar..." }) {
                 <input
                     id="search-input"
                     type="text"
-                    placeholder={isListening ? "Escuchando..." : placeholder}
+                    placeholder={isListening ? "Habla ahora..." : placeholder}
                     value={searchTerm}
                     onChange={(e) => onSearchChange(e.target.value)}
                     className="w-full p-3 border-2 border-gray-300 rounded-lg shadow-inner focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition duration-150 ease-in-out"
