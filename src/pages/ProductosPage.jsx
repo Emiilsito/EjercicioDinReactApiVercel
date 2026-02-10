@@ -42,7 +42,7 @@ export default function ProductosPage() {
             <SearchBar
               searchTerm={searchTerm}
               onSearchChange={setSearchTerm}
-              placeholder="Buscar productos..."
+              placeholder={voice.isListening ? "Escuchando..." : "Buscar productos..."}
               className={!isMobile ? "pr-12" : ""}
             />
 
@@ -61,8 +61,8 @@ export default function ProductosPage() {
             )}
 
             {isMobile && (
-              <p className="text-center text-xs text-gray-400 mt-2">
-                Desliza → para buscar por voz
+              <p className={`text-center text-xs mt-2 ${voice.isListening ? "text-red-500 animate-pulse" : "text-gray-400"}`}>
+                {voice.isListening ? "Escuchando voz..." : "Desliza → para buscar por voz"}
               </p>
             )}
           </div>
