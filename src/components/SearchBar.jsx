@@ -13,14 +13,19 @@ function SearchBar({ searchTerm, onSearchChange, placeholder = "Buscar..." }) {
     };
 
     const handleTouchMove = (e) => {
-        if (!touchStart) return;
-        const touchEnd = e.targetTouches[0].clientX;
-        const distance = touchEnd - touchStart;
+        if (touchStart === null) return;
 
-        if (distance > 70) {
+        const touchCurrent = e.targetTouches[0].clientX;
+        const distance = touchCurrent - touchStart;
+
+        if (distance > 100) {
             startListening();
-            setTouchStart(null);
+            setTouchStart(null); 
         }
+    };
+
+    const handleTouchEnd = () => {
+        setTouchStart(null);
     };
 
     return (
@@ -34,6 +39,7 @@ function SearchBar({ searchTerm, onSearchChange, placeholder = "Buscar..." }) {
             <div 
                 onTouchStart={handleTouchStart}
                 onTouchMove={handleTouchMove}
+                onTouchEnd={handleTouchEnd}
             >
                 <label htmlFor="search-input" className="sr-only">{placeholder}</label>
 
